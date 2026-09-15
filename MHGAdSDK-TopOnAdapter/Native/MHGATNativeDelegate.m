@@ -115,7 +115,7 @@ static NSArray<MHGNativeAdModel *> *_lastModels = nil;
 
         NSDictionary *adExtra = @{
             ATAdSendC2SBidPriceKey: ecpm,
-            ATAdSendC2SCurrencyTypeKey: @(ATBiddingCurrencyTypeCNYCents),
+            ATAdSendC2SCurrencyTypeKey: @(ATBiddingCurrencyTypeUS),
             ATAdSendC2SBidInfoKey: @{@"modelIndex": @(i)}
         };
         NSLog(@"[MHGAT] report model[%lu] ecpm=%@ isVideo=%d", (unsigned long)i, ecpm, model.isVideoAd);
