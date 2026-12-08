@@ -22,7 +22,6 @@ static NSString *const kMHGATAdapterVersion = @"1.0.0";
     if (appID.length) {
         config.appID = appID;
     }
-    config.isDebug = YES;
     // Personalized ads
     config.personalizedState = adInitArgument.personalizedAdState;
 

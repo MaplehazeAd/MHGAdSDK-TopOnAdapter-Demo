@@ -1,6 +1,0 @@
-framework module Pods_MHAdSDKDemo {
-  umbrella header "Pods-MHAdSDKDemo-umbrella.h"
-
-  export *
-  module * { export * }
-}

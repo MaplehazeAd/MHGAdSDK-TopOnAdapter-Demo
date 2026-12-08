@@ -1,6 +1,0 @@
-framework module MHGAdSDK_TopOnAdapter {
-  umbrella header "MHGAdSDK-TopOnAdapter-umbrella.h"
-
-  export *
-  module * { export * }
-}
