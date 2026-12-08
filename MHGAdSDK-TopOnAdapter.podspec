@@ -18,7 +18,7 @@ Pod::Spec.new do |s|
   s.static_framework = true
 
   s.source_files = 'MHGAdSDK-TopOnAdapter/**/*.{h,m}'
-  s.public_header_files = 'MHGAdSDK-TopOnAdapter/*.h'
+  s.public_header_files = 'MHGAdSDK-TopOnAdapter/**/*.h'
 
   s.dependency 'MHGAdSDK'
   s.dependency 'TPNiOS', '~> 6.5.73'

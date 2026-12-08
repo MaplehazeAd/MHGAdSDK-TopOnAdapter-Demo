@@ -17,10 +17,6 @@
 @property (nonatomic, strong) UILabel *isDebugLabel;
 @property (nonatomic, strong) UISwitch *isDebugSwitch;
 
-@property (nonatomic, strong) UILabel *mediaEcpmLabel;
-@property (nonatomic, strong) UITextField *mediaEcpmTextField;
-@property (nonatomic, strong) UIButton *mediaEcpmSaveButton;
-
 @property (nonatomic, strong) UILabel *envLabel;
 @property (nonatomic, strong) UISwitch *envSwitch;
 
@@ -64,41 +60,15 @@
         make.height.equalTo(self.isDebugLabel);
     }];
     
-    self.mediaEcpmLabel = [[UILabel alloc] init];
-    self.mediaEcpmLabel.text = @"media ecpm:";
-    [self.view addSubview:self.mediaEcpmLabel];
-    [self.mediaEcpmLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self.isDebugLabel.mas_bottom).offset(12);
-        make.leading.height.equalTo(self.isDebugLabel);
-        make.width.mas_equalTo(120);
-    }];
     
-    self.mediaEcpmTextField = [[UITextField alloc] init];
-    self.mediaEcpmTextField.text = @"-10";
-    [self.view addSubview:self.mediaEcpmTextField];
-    [self.mediaEcpmTextField mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.centerY.height.equalTo(self.mediaEcpmLabel);
-        make.leading.equalTo(self.mediaEcpmLabel.mas_trailing).offset(3);
-        make.width.mas_equalTo(40);
-    }];
-    
-    self.mediaEcpmSaveButton = [UIButton buttonWithType:UIButtonTypeSystem];
-    [self.mediaEcpmSaveButton setTitle:@"save" forState:UIControlStateNormal];
-    [self.mediaEcpmSaveButton setTitleColor:[UIColor blueColor] forState:UIControlStateNormal];
-    [self.mediaEcpmSaveButton addTarget:self action:@selector(mediaEcpmSaveButtonDidClick) forControlEvents:UIControlEventTouchUpInside];
-    [self.view addSubview:self.mediaEcpmSaveButton];
-    [self.mediaEcpmSaveButton mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.centerY.height.equalTo(self.mediaEcpmLabel);
-        make.trailing.width.height.equalTo(self.isDebugSwitch);
-    }];
-    
-    // Personalized ad recommendation switch (3rd item, always visible)
+
+    // 个性化推荐广告开关（第3项，始终可见）
     self.personalizedLabel = [[UILabel alloc] init];
-    self.personalizedLabel.text = @"Personalized Ads";
+    self.personalizedLabel.text = @"个性化广告推荐";
     [self.view addSubview:self.personalizedLabel];
     self.personalizedLabel.hidden = YES;
     [self.personalizedLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.equalTo(self.mediaEcpmLabel.mas_bottom).offset(12);
+        make.top.equalTo(self.isDebugLabel.mas_bottom).offset(12);
         make.leading.equalTo(self.view.mas_leading).offset(30);
         make.width.mas_equalTo(200);
         make.height.mas_equalTo(30);
@@ -118,7 +88,7 @@
     
     
 
-    // Toast switch (visible in developer mode)
+    // toast（开发者模式可见）
     self.toastTitleLabel = [[UILabel alloc] init];
     self.toastTitleLabel.text = @"toast switch";
     [self.view addSubview:self.toastTitleLabel];
@@ -144,9 +114,9 @@
     self.toastTitleLabel.hidden = YES;
     self.toastSwitch.hidden = YES;
 
-    // Production environment switch (visible in developer mode)
+    // 生产环境开关（开发者模式可见）
     self.envLabel = [[UILabel alloc] init];
-    self.envLabel.text = @"Production Env";
+    self.envLabel.text = @"生产环境开关";
     [self.view addSubview:self.envLabel];
 
     [self.envLabel mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -218,10 +188,6 @@
 
 - (void)personalizedSwitchDidChange:(UISwitch *)sender {
     [MHGAdConfiguration sharedConfig].personalizedState = sender.isOn ? 0 : 1;
-}
-     
-- (void)mediaEcpmSaveButtonDidClick {
-    [MHGAdConfiguration sharedConfig].mediaFinalEcpm = [self.mediaEcpmTextField.text integerValue];
 }
 
 - (void)versionLabelTap:(UITapGestureRecognizer *)tapGR {

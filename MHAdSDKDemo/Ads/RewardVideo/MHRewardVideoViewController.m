@@ -199,13 +199,13 @@
 /// Load failed
 - (void)didFailToLoadADWithPlacementID:(NSString *)placementID error:(NSError *)error {
     NSString *errorMsg = [NSString stringWithFormat:@"RV load failed: %ld - %@", (long)error.code, error.localizedDescription];
-    [self.view makeToast:errorMsg duration:2.0F position:CSToastPositionCenter];
+    [[UIApplication sharedApplication].keyWindow.rootViewController.view makeToast:errorMsg duration:2.0F position:CSToastPositionCenter];
 }
 
 /// Playback started
 - (void)rewardedVideoDidStartPlayingForPlacementID:(NSString *)placementID extra:(NSDictionary *)extra {
     NSLog(@"RewardedVideo didStartPlaying");
-    [self.view makeToast:@"Rewarded video started playing" duration:2.0F position:CSToastPositionTop];
+    [[UIApplication sharedApplication].keyWindow.rootViewController.view makeToast:@"Rewarded video started playing" duration:2.0F position:CSToastPositionTop];
 }
 
 /// Playback ended

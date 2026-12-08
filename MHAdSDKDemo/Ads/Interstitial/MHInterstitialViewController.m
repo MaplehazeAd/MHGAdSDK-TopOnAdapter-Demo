@@ -2,7 +2,7 @@
 //  MHInterstitialViewController.m
 //  MHGAdSDKDemo
 //
-//  Created by guojianheng on 2026/5/13.
+//  Created by 郭建恒 on 2026/5/13.
 //
 
 #import "MHInterstitialViewController.h"
@@ -199,7 +199,7 @@
 /// Load failed
 - (void)didFailToLoadADWithPlacementID:(NSString *)placementID error:(NSError *)error {
     NSString *errorMsg = [NSString stringWithFormat:@"Interstitial load failed: %ld - %@", (long)error.code, error.localizedDescription];
-    [[UIApplication sharedApplication].keyWindow makeToast:errorMsg duration:2.0F position:CSToastPositionCenter];
+    [[UIApplication sharedApplication].keyWindow.rootViewController.view makeToast:errorMsg duration:2.0F position:CSToastPositionCenter];
 }
 
 /// Ad shown

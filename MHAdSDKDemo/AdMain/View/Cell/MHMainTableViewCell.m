@@ -24,7 +24,7 @@
     return self;
 }
 
-// Layout UI elements
+// 布局UI元素
 - (void)layoutAllSubViews {
     
     self.contentLabel = [[UILabel alloc] init];

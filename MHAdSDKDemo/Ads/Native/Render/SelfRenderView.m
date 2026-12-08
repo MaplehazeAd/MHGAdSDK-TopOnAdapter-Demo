@@ -166,15 +166,27 @@
 }
 
 - (void)setMediaView:(UIView *)mediaView {
-    _mediaView = mediaView;
-    
-    if (mediaView) {
-        [self addSubview:mediaView];
-        // Set constraints for mediaView
-        [mediaView mas_updateConstraints:^(MASConstraintMaker *make) {
-            make.edges.equalTo(self.mainImageView);
-        }];
+
+    if (_mediaView == mediaView) {
+        return;
     }
+
+    [_mediaView removeFromSuperview];
+
+    _mediaView = mediaView;
+
+    if (!mediaView) {
+        return;
+    }
+
+    [self addSubview:mediaView];
+
+    [mediaView mas_remakeConstraints:^(MASConstraintMaker *make) {
+        make.edges.equalTo(self.mainImageView);
+    }];
+
+    // 视频区域交给 MHAdSDK 自己处理点击和播放事件
+    mediaView.userInteractionEnabled = YES;
 }
 
 @end

@@ -95,7 +95,7 @@
 
 - (void)valueSwitchDidChange:(UISwitch * )sender {
     if (self.delegate && [self.delegate respondsToSelector:@selector(mhCommonTableViewCellSwitchDidClick:isOpen:)]){
-        // Callback
+        // 回调
         [self.delegate mhCommonTableViewCellSwitchDidClick:self.indexPath isOpen:sender.isOn];
     }
 }
@@ -186,10 +186,10 @@
 }
 
 - (void)textFieldDidEditingChange:(UITextField *)textField {
-    // Use textField.text directly as it already contains the latest full string
+    // 直接使用 textField.text 就是最新的完整字符串
     NSString *fullText = textField.text;
-    NSLog(@"Text changed: %@", fullText);
-    // Business logic here, e.g. search, button state update, etc.
+    NSLog(@"文本已改变：%@", fullText);
+    // 这里可以进行你的业务逻辑，如搜索、按钮状态更新等
     if (self.delegate && [self.delegate respondsToSelector:@selector(mhCommonTableViewCellTextFieldValueChanged:text:)]) {
         [self.delegate mhCommonTableViewCellTextFieldValueChanged:self.indexPath text:fullText];
     }

@@ -8,7 +8,7 @@
 #import "MHMainViewController.h"
 #import "MHMainTableViewCell.h"
 #import "Masonry.h"
-#import "MHSplashViewController.h"
+#import "MHAppOpenViewController.h"
 #import "MHRewardVideoViewController.h"
 #import "MHNativeViewController.h"
 #import "MHInterstitialViewController.h"
@@ -25,7 +25,7 @@
 
 @implementation MHMainViewController
 
-// Lazy load mainTableView
+// 懒加载mainTableView
 - (UITableView *)mainTableView {
     if (!_mainTableView) {
         _mainTableView = [[UITableView alloc] initWithFrame:CGRectZero style:UITableViewStylePlain];
@@ -60,7 +60,7 @@
 }
 
 - (void)getData {
-    self.dataArray = @[@"Splash Ad", @"Native Ad", @"Rewarded Video Ad", @"Interstitial Ad"];
+    self.dataArray = @[@"AppOpen Ad", @"Native Ad", @"Rewarded Video Ad", @"Interstitial Ad"];
     
 }
 
@@ -113,8 +113,8 @@
     switch (row) {
         case 0:
         {
-            MHSplashViewController * splashVC = [[MHSplashViewController alloc] init];
-            [self.navigationController pushViewController:splashVC animated:true];
+            MHAppOpenViewController * AppOpenVC = [[MHAppOpenViewController alloc] init];
+            [self.navigationController pushViewController:AppOpenVC animated:true];
             break;
         }
         case 1:

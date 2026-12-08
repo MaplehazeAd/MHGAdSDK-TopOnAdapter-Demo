@@ -1,0 +1,45 @@
+PODS:
+  - Google-Mobile-Ads-SDK (13.5.0):
+    - GoogleUserMessagingPlatform (>= 1.1)
+  - GoogleUserMessagingPlatform (3.1.0)
+  - MHGAdSDK (1.0.2)
+  - MHGAdSDK-TopOnAdapter (1.0.2):
+    - MHGAdSDK
+    - TPNiOS (~> 6.5.73)
+  - SmartdigimktSDK (6.5.75)
+  - TPNiOS (6.5.73):
+    - TPNiOS/TPNSDK (= 6.5.73)
+  - TPNiOS/TPNSDK (6.5.73)
+  - TPNMediationAdxSmartdigimktAdapter (6.5.75.2.2):
+    - SmartdigimktSDK (= 6.5.75)
+    - TPNiOS (>= 6.5.60)
+
+DEPENDENCIES:
+  - Google-Mobile-Ads-SDK (~> 13.5.0)
+  - MHGAdSDK (= 1.0.2)
+  - MHGAdSDK-TopOnAdapter (= 1.0.2)
+  - TPNiOS (= 6.5.73)
+  - TPNMediationAdxSmartdigimktAdapter (= 6.5.75.2.2)
+
+SPEC REPOS:
+  trunk:
+    - Google-Mobile-Ads-SDK
+    - GoogleUserMessagingPlatform
+    - MHGAdSDK
+    - MHGAdSDK-TopOnAdapter
+    - SmartdigimktSDK
+    - TPNiOS
+    - TPNMediationAdxSmartdigimktAdapter
+
+SPEC CHECKSUMS:
+  Google-Mobile-Ads-SDK: 2171620c6497804b57dc88b95644cc82e7dfb5b0
+  GoogleUserMessagingPlatform: befe603da6501006420c206222acd449bba45a9c
+  MHGAdSDK: 6a92944ad72c22b85bc0695fdb0d22c00f06d535
+  MHGAdSDK-TopOnAdapter: 648dfd160ff4fafc38f6c4c55fd93b28a6283468
+  SmartdigimktSDK: 6702ca42aad588b709b95bc32ddd80745fb68e8c
+  TPNiOS: 6b47fc94dce855128d9089f230c3094003139131
+  TPNMediationAdxSmartdigimktAdapter: a9f1670b8ef9abbac3337da676467418079f1e5e
+
+PODFILE CHECKSUM: 4eca7eec0542b10058ba273efcb3cb29b9b491d1
+
+COCOAPODS: 1.16.2

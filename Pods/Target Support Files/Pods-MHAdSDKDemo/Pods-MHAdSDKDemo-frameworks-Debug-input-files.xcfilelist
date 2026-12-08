@@ -1,0 +1,4 @@
+${PODS_ROOT}/Target Support Files/Pods-MHAdSDKDemo/Pods-MHAdSDKDemo-frameworks.sh
+${PODS_XCFRAMEWORKS_BUILD_DIR}/MHGAdSDK/MHGAdSDK.framework/MHGAdSDK
+${PODS_XCFRAMEWORKS_BUILD_DIR}/SmartdigimktSDK/SmartdigimktSDK.framework/SmartdigimktSDK
+${PODS_XCFRAMEWORKS_BUILD_DIR}/TPNiOS/TPNSDK/AnyThinkSDK.framework/AnyThinkSDK

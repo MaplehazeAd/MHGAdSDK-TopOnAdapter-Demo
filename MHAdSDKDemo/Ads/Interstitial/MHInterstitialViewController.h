@@ -2,7 +2,7 @@
 //  MHInterstitialViewController.h
 //  MHGAdSDKDemo
 //
-//  Created by guojianheng on 2026/5/13.
+//  Created by 郭建恒 on 2026/5/13.
 //
 
 #import <UIKit/UIKit.h>
