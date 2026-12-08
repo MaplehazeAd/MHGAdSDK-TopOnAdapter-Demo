@@ -1,33 +1,20 @@
-//
-//  MHGATNativeDelegate.h
-//  MHGAdSDK-AnyThinkAdapter
-//
-
+#import <Foundation/Foundation.h>
 #import <AnyThinkSDK/AnyThinkSDK.h>
 #import <MHGAdSDK/MHGNativeAd.h>
-
-@class MHGATNetworkNativeAd;
+#import <MHGAdSDK/MHGNativeAdModel.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 @interface MHGATNativeDelegate : NSObject <MHGNativeAdDelegete>
 
+/// TopOn 状态回调桥接对象
 @property (nonatomic, strong) ATNativeAdStatusBridge *adStatusBridge;
 
-/// Last loaded MHGNativeAd object (for rendererWithRenderView, etc.)
-+ (nullable MHGNativeAd *)lastLoadedNativeAd;
+/// 当前请求参数
+@property (nonatomic, strong, nullable) ATAdMediationArgument *adMediationArgument;
 
-/// Last loaded native ad array (adapter-layer wrappers)
-+ (nullable NSArray<MHGATNetworkNativeAd *> *)lastLoadedNativeAds;
-
-/// Last loaded MHGNativeAdModel array (for Demo VC direct rendering)
-+ (nullable NSArray<MHGNativeAdModel *> *)lastLoadedModels;
-
-/// Whether ads have been loaded
-+ (BOOL)hasLoadedAds;
-
-/// Clear cache
-+ (void)clearCache;
+/// 当前请求返回的广告 Model
+@property (nonatomic, copy, nullable) NSArray<MHGNativeAdModel *> *models;
 
 @end
 

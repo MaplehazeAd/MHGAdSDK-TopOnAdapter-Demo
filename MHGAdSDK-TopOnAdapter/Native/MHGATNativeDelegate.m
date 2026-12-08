@@ -1,160 +1,167 @@
-//
-//  MHGATNativeDelegate.m
-//  MHGAdSDK-AnyThinkAdapter
-//
-
 #import "MHGATNativeDelegate.h"
 #import "MHGATNetworkNativeAd.h"
-#import "MHGATNativeCouponModel.h"
-#import <MHGAdSDK/MHGNativeAdModel.h>
-#import <MHGAdSDK/MHGNativeAdView.h>
-#import <MHGAdSDK/MHGNativeAdCouponModel.h>
 
-static MHGNativeAd *_lastNativeAd = nil;
-static NSArray<MHGATNetworkNativeAd *> *_lastNativeAds = nil;
-static NSArray<MHGNativeAdModel *> *_lastModels = nil;
+#import <MHGAdSDK/MHGNativeAdView.h>
 
 @implementation MHGATNativeDelegate
 
-+ (nullable MHGNativeAd *)lastLoadedNativeAd {
-    return _lastNativeAd;
-}
-
-+ (nullable NSArray<MHGATNetworkNativeAd *> *)lastLoadedNativeAds {
-    return _lastNativeAds;
-}
-
-+ (nullable NSArray<MHGNativeAdModel *> *)lastLoadedModels {
-    return _lastModels;
-}
-
-+ (BOOL)hasLoadedAds {
-    return _lastNativeAds.count > 0;
-}
-
-+ (void)clearCache {
-    _lastNativeAd = nil;
-    _lastNativeAds = nil;
-    _lastModels = nil;
-}
-
-#pragma mark - MHGNativeAdDelegete
+#pragma mark - Load Success
 
 - (void)nativeAdDidLoad:(MHGNativeAd *)nativeAd
             placementID:(NSString *)placementID
          nativeAdModels:(NSArray<MHGNativeAdModel *> *)nativeAdModels {
-    NSLog(@"[MHGAT] %@ count=%lu", NSStringFromSelector(_cmd), (unsigned long)nativeAdModels.count);
+
+    NSLog(@"[MHGATNativeDelegate] didLoad delegate=%p nativeAd=%p placementID=%@ count=%lu",
+          self,
+          nativeAd,
+          placementID,
+          (unsigned long)nativeAdModels.count);
 
     if (nativeAdModels.count == 0) {
+
         NSError *error = [NSError errorWithDomain:@"MHGNativeAd"
                                              code:-2
-                                         userInfo:@{NSLocalizedDescriptionKey: @"No fill"}];
+                                         userInfo:@{
+            NSLocalizedDescriptionKey: @"Native ad no fill"
+        }];
+
         [self.adStatusBridge atOnAdLoadFailed:error adExtra:nil];
         return;
     }
 
-    // Store MHGNativeAd reference + models (sideband pattern)
-    _lastNativeAd = nativeAd;
-    _lastModels = [nativeAdModels copy];
+    // 保存当前请求的 Model，仅供当前 Delegate 使用
+    self.models = [nativeAdModels copy];
 
-    // Convert MHGNativeAdModel to MHGATNetworkNativeAd
-    NSMutableArray<MHGATNetworkNativeAd *> *nativeAdArray = [NSMutableArray arrayWithCapacity:nativeAdModels.count];
-    for (MHGNativeAdModel *model in nativeAdModels) {
-        MHGATNetworkNativeAd *nativeAdObj = [[MHGATNetworkNativeAd alloc] init];
+    NSMutableArray<MHGATNetworkNativeAd *> *nativeAdArray =
+        [NSMutableArray arrayWithCapacity:nativeAdModels.count];
 
-        // Basic property mapping
-        nativeAdObj.title = model.title ?: @"";
-        nativeAdObj.mainText = model.description ?: @"";
-        nativeAdObj.ctaText = model.actionText ?: @"Learn More";
-        nativeAdObj.iconUrl = model.iconURL ?: @"";
-        nativeAdObj.imageUrl = model.imageURL ?: @"";
-        nativeAdObj.mainImageWidth = (CGFloat)model.imageWidth;
-        nativeAdObj.mainImageHeight = (CGFloat)model.imageHeight;
-        nativeAdObj.isVideoContents = model.isVideoAd;
+    [nativeAdModels enumerateObjectsUsingBlock:^(MHGNativeAdModel * _Nonnull model,
+                                                  NSUInteger idx,
+                                                  BOOL * _Nonnull stop) {
 
-        // Create MHGNativeAdView and bind data
+        MHGATNetworkNativeAd *nativeObject =
+            [[MHGATNetworkNativeAd alloc] init];
+
+        // 广告素材
+        nativeObject.title = model.title ?: @"";
+        nativeObject.mainText = model.description ?: @"";
+        nativeObject.ctaText = model.actionText ?: @"";
+
+        nativeObject.iconUrl = model.iconURL ?: @"";
+        nativeObject.imageUrl = model.imageURL ?: @"";
+
+        nativeObject.mainImageWidth = (CGFloat)model.imageWidth;
+        nativeObject.mainImageHeight = (CGFloat)model.imageHeight;
+
+        nativeObject.isVideoContents = model.isVideoAd;
+
+        // 关联当前 MHAdSDK 对象
+        nativeObject.mhgNativeAd = nativeAd;
+        nativeObject.mhgNativeAdModel = model;
+
+        // 每条广告独立创建自己的 NativeAdView
         MHGNativeAdView *adView = [[MHGNativeAdView alloc] init];
         adView.nativeAdModel = model;
-        nativeAdObj.mhgNativeAdView = adView;
 
-        // Keep original model reference
-        nativeAdObj.mhgNativeAdModel = model;
+        nativeObject.mhgNativeAdView = adView;
 
-        // Strong reference to MHGNativeAd to keep adapter->viewCreator chain alive (weak ref issue)
-        nativeAdObj.mhgNativeAd = nativeAd;
+        // 保留 Delegate，确保广告展示期间事件回调仍然有效
+        nativeObject.mhgNativeDelegate = self;
 
-        // Coupon model conversion
-        MHGNativeAdCouponModel *mhgCoupon = model.coupon;
-        if (mhgCoupon) {
-            MHGATNativeCouponModel *coupon = [[MHGATNativeCouponModel alloc] init];
-            coupon.couponType = mhgCoupon.couponType;
-            coupon.couponValue = mhgCoupon.couponValue;
-            coupon.couponThreshold = mhgCoupon.couponThreshold;
-            coupon.couponTime = mhgCoupon.couponTime;
-            coupon.couponSource = mhgCoupon.couponSource;
-            coupon.couponDisclaimer = mhgCoupon.couponDisclaimer;
-            coupon.couponDescription = mhgCoupon.couponDescription;
-            nativeAdObj.coupon = coupon;
-        }
+        // 保留原始 Model
+        nativeObject.networkNativeAdProduct = model;
 
-        // Store original model in networkNativeAdProduct (sideband compat)
-        nativeAdObj.networkNativeAdProduct = model;
+        [nativeAdArray addObject:nativeObject];
 
-        [nativeAdArray addObject:nativeAdObj];
-    }
+        NSLog(@"[MHGATNativeDelegate] create object index=%lu object=%p model=%p nativeAd=%p",
+              (unsigned long)idx,
+              nativeObject,
+              model,
+              nativeAd);
+    }];
 
-    // Report each model's eCPM to TopOn individually
-    for (NSUInteger i = 0; i < nativeAdModels.count; i++) {
-        MHGNativeAdModel *model = nativeAdModels[i];
-        MHGATNetworkNativeAd *nativeAdObj = nativeAdArray[i];
+    // 每个 Model 单独回传，保留你之前的单条 eCPM 信息
+    [nativeAdArray enumerateObjectsUsingBlock:^(MHGATNetworkNativeAd * _Nonnull nativeObject,
+                                                 NSUInteger idx,
+                                                 BOOL * _Nonnull stop) {
 
-        NSString *ecpm = [model ecpm];
-        if ([ecpm doubleValue] <= 0) {
+        MHGNativeAdModel *model = nativeObject.mhgNativeAdModel;
+
+        NSString *ecpm = model.ecpm ?: @"0";
+
+        if (ecpm.doubleValue < 0) {
             ecpm = @"0";
         }
 
         NSDictionary *adExtra = @{
             ATAdSendC2SBidPriceKey: ecpm,
             ATAdSendC2SCurrencyTypeKey: @(ATBiddingCurrencyTypeUS),
-            ATAdSendC2SBidInfoKey: @{@"modelIndex": @(i)}
+            ATAdSendC2SBidInfoKey: @{
+                @"modelIndex": @(idx)
+            }
         };
-        NSLog(@"[MHGAT] report model[%lu] ecpm=%@ isVideo=%d", (unsigned long)i, ecpm, model.isVideoAd);
-        [self.adStatusBridge atOnNativeAdLoadedArray:@[nativeAdObj] adExtra:adExtra];
-    }
+
+        NSLog(@"[MHGATNativeDelegate] report index=%lu object=%p model=%p ecpm=%@",
+              (unsigned long)idx,
+              nativeObject,
+              model,
+              ecpm);
+
+        [self.adStatusBridge atOnNativeAdLoadedArray:@[nativeObject]
+                                             adExtra:adExtra];
+    }];
 }
+
+#pragma mark - Load Failed
 
 - (void)nativeAdLoadFailed:(MHGNativeAd *)nativeAd
                placementID:(NSString *)placementID
                  errorCode:(NSInteger)errorCode
               errorMessage:(NSString *)errorMessage {
-    NSLog(@"[MHGAT] %@ errorCode=%ld msg=%@", NSStringFromSelector(_cmd), (long)errorCode, errorMessage);
+
+    NSLog(@"[MHGATNativeDelegate] loadFailed delegate=%p nativeAd=%p placementID=%@ code=%ld message=%@",
+          self,
+          nativeAd,
+          placementID,
+          (long)errorCode,
+          errorMessage);
+
     NSError *error = [NSError errorWithDomain:@"MHGNativeAd"
                                          code:errorCode
-                                     userInfo:@{NSLocalizedDescriptionKey: errorMessage ?: @"unknown"}];
+                                     userInfo:@{
+        NSLocalizedDescriptionKey: errorMessage ?: @"Unknown error"
+    }];
+
     [self.adStatusBridge atOnAdLoadFailed:error adExtra:nil];
 }
+
+#pragma mark - Show
 
 - (void)nativeAdDidAppear:(MHGNativeAd *)nativeAd
               placementID:(NSString *)placementID
                    adView:(MHGNativeAdView *)adView
             nativeAdModel:(MHGNativeAdModel *)nativeAdModel {
-    NSLog(@"[MHGAT] %@", NSStringFromSelector(_cmd));
+
     [self.adStatusBridge atOnAdShow:nil];
 }
+
+#pragma mark - Click
 
 - (void)nativeAdDidClick:(MHGNativeAd *)nativeAd
              placementID:(NSString *)placementID
                   adView:(MHGNativeAdView *)adView
            nativeAdModel:(MHGNativeAdModel *)nativeAdModel {
-    NSLog(@"[MHGAT] %@", NSStringFromSelector(_cmd));
+
     [self.adStatusBridge atOnAdClick:nil];
 }
+
+#pragma mark - Video
 
 - (void)nativeAdPlayStart:(MHGNativeAd *)nativeAd
               placementID:(NSString *)placementID
                    adView:(MHGNativeAdView *)adView
             nativeAdModel:(MHGNativeAdModel *)nativeAdModel {
-    NSLog(@"[MHGAT] %@", NSStringFromSelector(_cmd));
+
     [self.adStatusBridge atOnAdVideoStart:nil];
 }
 
@@ -162,15 +169,17 @@ static NSArray<MHGNativeAdModel *> *_lastModels = nil;
                placementID:(NSString *)placementID
                     adView:(MHGNativeAdView *)adView
              nativeAdModel:(MHGNativeAdModel *)nativeAdModel {
-    NSLog(@"[MHGAT] %@", NSStringFromSelector(_cmd));
+
     [self.adStatusBridge atOnAdVideoEnd:nil];
 }
+
+#pragma mark - Detail
 
 - (void)nativeAdDetailViewDidAppear:(MHGNativeAd *)nativeAd
                         placementID:(NSString *)placementID
                              adView:(MHGNativeAdView *)adView
                       nativeAdModel:(MHGNativeAdModel *)nativeAdModel {
-    NSLog(@"[MHGAT] %@", NSStringFromSelector(_cmd));
+
     [self.adStatusBridge atOnAdDetailWillShow:nil];
 }
 
@@ -178,7 +187,7 @@ static NSArray<MHGNativeAdModel *> *_lastModels = nil;
                        placementID:(NSString *)placementID
                             adView:(MHGNativeAdView *)adView
                      nativeAdModel:(MHGNativeAdModel *)nativeAdModel {
-    NSLog(@"[MHGAT] %@", NSStringFromSelector(_cmd));
+
     [self.adStatusBridge atOnAdDetailClosed:nil];
 }
 

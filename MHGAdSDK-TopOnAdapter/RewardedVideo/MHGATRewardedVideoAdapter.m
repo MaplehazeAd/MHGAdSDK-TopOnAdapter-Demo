@@ -61,7 +61,7 @@
         [self.rewardedVideoAd sendWinNotification:price];
     } else if (self.rewardedVideoAd) {
         NSString * price = result.secondPrice;
-        [self.rewardedVideoAd sendLossNotification:price];
+        [self.rewardedVideoAd sendLossNotification:price reason:MHBiddingLossReasonLowPrice];
     }
 }
 

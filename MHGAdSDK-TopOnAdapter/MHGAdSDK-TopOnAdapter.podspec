@@ -4,7 +4,7 @@ Pod::Spec.new do |s|
   s.summary      = 'TopOn (TopOn) custom adapter for MHGAdSDK (Global).'
   s.description  = <<-DESC
     MHGAdSDK-TopOnAdapter is a custom network adapter for MHGAdSDK on the TopOn mediation platform.
-    Supports Splash, Native, Interstitial, and RewardedVideo ad formats.
+    Supports AppOpen, Native, Interstitial, and RewardedVideo ad formats.
   DESC
 
   s.homepage     = 'https://github.com/MaplehazeAd/MHGAdSDK-TopOnAdapter-Demo'
@@ -17,9 +17,8 @@ Pod::Spec.new do |s|
   s.requires_arc = true
   s.static_framework = true
 
-  s.source_files = 'MHGAdSDK-TopOnAdapter/**/*.{h,m}'
-  s.public_header_files = 'MHGAdSDK-TopOnAdapter/**/*.h'
-  s.resources = 'MHGAdSDK-TopOnAdapter/PrivacyInfo.xcprivacy'
+  s.source_files = '*.{h,m}', '**/*.{h,m}'
+  s.public_header_files = '*.h'
 
   s.dependency 'MHGAdSDK'
   s.dependency 'TPNiOS', '~> 6.5.73'

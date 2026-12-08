@@ -61,7 +61,7 @@
         [self.interstitialAd sendWinNotification:price];
     } else if (self.interstitialAd) {
         NSString * price = result.secondPrice;
-        [self.interstitialAd sendLossNotification:price];
+        [self.interstitialAd sendLossNotification:price reason:MHBiddingLossReasonLowPrice];
     }
 }
 

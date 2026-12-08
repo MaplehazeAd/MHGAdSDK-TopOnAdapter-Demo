@@ -1,32 +1,25 @@
-//
-//  MHGATNetworkNativeAd.h
-//  MHGAdSDK-AnyThinkAdapter
-//
-
 #import <AnyThinkSDK/AnyThinkSDK.h>
 
+@class MHGNativeAd;
 @class MHGNativeAdModel;
 @class MHGNativeAdView;
-@class MHGNativeAd;
-@class MHGATNativeCouponModel;
+@class MHGATNativeDelegate;
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// Bridge class between TopOn and MHGAdSDK native ads.
-/// Wraps MHGNativeAdModel + MHGNativeAdView, exposes adapter-layer properties.
 @interface MHGATNetworkNativeAd : ATCustomNetworkNativeAd
 
-/// MHGAdSDK native ad model (data)
-@property (nonatomic, strong) MHGNativeAdModel *mhgNativeAdModel;
-
-/// MHGAdSDK native ad object (strong ref to keep adapter chain alive)
+/// MHAdSDK 广告对象
 @property (nonatomic, strong) MHGNativeAd *mhgNativeAd;
 
-/// Pre-created native ad view (for rendering & click registration)
+/// 当前广告素材 Model
+@property (nonatomic, strong) MHGNativeAdModel *mhgNativeAdModel;
+
+/// 当前广告的 NativeAdView
 @property (nonatomic, strong) MHGNativeAdView *mhgNativeAdView;
 
-/// Adapter-layer coupon model
-@property (nonatomic, strong, nullable) MHGATNativeCouponModel *coupon;
+/// 保留当前请求的 Delegate
+@property (nonatomic, strong) MHGATNativeDelegate *mhgNativeDelegate;
 
 @end
 
